@@ -33,14 +33,14 @@ Open a project in Framer, in the browser or the desktop app, and choose **Plugin
 
 To try a build instead, run `npm run build`, copy `dev/host.html` into `dist/`, serve `dist/` (for example `python3 -m http.server --directory dist`) and open `/host.html` there.
 
-| Command             | What it does                                                           |
-| :------------------ | :--------------------------------------------------------------------- |
-| `npm run dev`       | Vite dev server for Framer's development plugin.                       |
-| `npm run build`     | Build `dist/`.                                                         |
-| `npm run pack`      | Build and zip `dist/` into `plugin.zip` for the Framer Marketplace.    |
-| `npm run typecheck` | Type-check with TypeScript.                                            |
-| `npm run lint`      | ESLint and Prettier.                                                   |
-| `npm test`          | Unit tests for `src/data.ts` and `src/settings.ts` (Node test runner). |
+| Command | What it does |
+| :--- | :--- |
+| `npm run dev` | Vite dev server for Framer's development plugin. |
+| `npm run build` | Build `dist/`. |
+| `npm run pack` | Build and zip `dist/` into `plugin.zip` for the Framer Marketplace. |
+| `npm run typecheck` | Type-check with TypeScript. |
+| `npm run lint` | ESLint and Prettier. |
+| `npm test` | Unit tests for `src/data.ts` and `src/settings.ts` (Node test runner). |
 
 ## Publishing
 
