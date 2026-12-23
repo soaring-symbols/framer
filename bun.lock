@@ -8,7 +8,7 @@
         "@framer/plugin": "^5.1.0",
         "react": "^18.3.1",
         "react-dom": "^18.3.1",
-        "soaring-symbols": "^0.6.1",
+        "soaring-symbols": "^0.6.6",
       },
       "devDependencies": {
         "@eslint/js": "^10.0.1",
@@ -324,7 +324,7 @@
 
     "shebang-regex": ["shebang-regex@3.0.0", "", {}, "sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A=="],
 
-    "soaring-symbols": ["soaring-symbols@0.6.1", "", { "peerDependencies": { "@resvg/resvg-wasm": "2.6.2" }, "optionalPeers": ["@resvg/resvg-wasm"] }, "sha512-WI0tO9Y97rJn+9ZsN2jDvyATX0ojCdvJ2VYFHLRkiKCKGgZnQ4jSoHVZdA9AZC1u7RYwpPp9JlxBR5i80Oyk6A=="],
+    "soaring-symbols": ["soaring-symbols@0.6.6", "", { "peerDependencies": { "@resvg/resvg-wasm": "2.6.2" }, "optionalPeers": ["@resvg/resvg-wasm"] }, "sha512-RAqVpoeFnRAKYuSHEFQDnRBYA/TBbqI0JxIrh5OZf6Hku9kqOgsaiRnjkxavWqLNW8b86YvK9+LuxCYAjjgzPA=="],
 
     "source-map-js": ["source-map-js@1.2.4", "", {}, "sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA=="],
 

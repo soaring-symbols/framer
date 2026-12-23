@@ -42,7 +42,8 @@ const CDN = cdnBase(DATA_LINE)
 const [major, minor] = DATA_LINE.split('.').map(Number)
 const release = (patch: number) => `${DATA_LINE}.${patch}`
 const nextLine = `${major}.${minor + 1}.0`
-const earlierLine = `${major}.${Math.max(minor - 1, 0)}.9`
+// The line before 1.0 is of the previous major
+const earlierLine = minor > 0 ? `${major}.${minor - 1}.9` : `${major - 1}.9.9`
 const airlines = listAirlines()
 const names = (list: { name: string }[]) => list.map((a) => a.name)
 
@@ -550,6 +551,69 @@ describe('searchAirlines by "cargo"', () => {
         assert.ok(cargo.length > 0)
         const found = searchAirlines(airlines, 'cargo')
         assert.ok(cargo.every((a) => found.includes(a)))
+    })
+})
+
+describe('searchAirlines by group, hub and former code', () => {
+    const joint = fake({
+        name: 'Joint Air',
+        slug: 'joint-air',
+        iata: 'J1',
+        icao: 'JJJ',
+        country: 'SE',
+        flag_carrier: true,
+        flag_carrier_countries: ['DK', 'NO', 'SE'],
+        alliance: 'SkyTeam',
+        business_model: 'low-cost',
+        hubs: ['CPH'],
+        former: [{ until: 2020, iata: 'Q9', icao: 'QQQ', callsign: 'OLDBIRD' }],
+    })
+    const other = fake({
+        name: 'Other Air',
+        slug: 'other-air',
+        iata: 'O1',
+        icao: 'OOO',
+        country: 'KR',
+    })
+    const found = (query: string) =>
+        names(searchAirlines([other, joint], query))
+
+    it('finds an airline by its countries, alliance and business model', () => {
+        for (const query of [
+            'Sweden',
+            'denmark',
+            'SkyTeam',
+            'low-cost',
+            'low cost',
+            'flag carrier',
+        ]) {
+            assert.deepEqual(found(query), ['Joint Air'], query)
+        }
+        assert.deepEqual(found('Korea'), ['Other Air'])
+    })
+
+    it('finds an airline by a hub or by a code or callsign it had', () => {
+        for (const query of ['CPH', 'q9', 'QQQ', 'oldbird']) {
+            assert.deepEqual(found(query), ['Joint Air'], query)
+        }
+    })
+
+    it('leaves country codes and short queries to codes and names', () => {
+        assert.deepEqual(found('SE'), [])
+        assert.deepEqual(found('sw'), [])
+    })
+
+    it('puts name matches before the hub, and the hub before the group', () => {
+        const list = [
+            fake({ name: 'Grouped', slug: 'grouped', country: 'VN' }),
+            fake({ name: 'Based', slug: 'based', hubs: ['VIE'] }),
+            fake({ name: 'Vietnam Wings', slug: 'vietnam-wings' }),
+        ].map((airline) => ({ ...airline, iata: 'X1', icao: 'XXX' }))
+        assert.deepEqual(names(searchAirlines(list, 'vie')), [
+            'Vietnam Wings',
+            'Based',
+            'Grouped',
+        ])
     })
 })
 

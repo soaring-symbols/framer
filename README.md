@@ -4,7 +4,7 @@ A Framer plugin to search airlines by name, IATA or ICAO code and drop their [So
 
 Get it on the [Framer Marketplace](https://www.framer.com/marketplace/plugins/soaring-symbols/).
 
-- Search 160+ airlines by name, other names they go by (SWISS), IATA or ICAO code, callsign or slug, and alliances (oneworld, SkyTeam, Star Alliance) by name. Cargo airlines are marked "Cargo", and searching "cargo" lists them.
+- Search 160+ airlines by name, other names they go by (SWISS), IATA or ICAO code, callsign or slug, and alliances (oneworld, SkyTeam, Star Alliance) by name. Cargo airlines are marked "Cargo", and searching "cargo" lists them. Searching a country, a hub ("HAN"), an alliance, "low-cost" or "flag carrier" lists its airlines, and former names and codes work too.
 - Insert a mark by clicking it, or drag it onto the canvas. A clicked mark replaces the selected SVG layer, if there is one.
 - Pick the size of inserted marks (16 to 256 px) and the color of monochrome marks, or use the airline's primary color. Both are remembered.
 - Each mark type gets a row with its color, mono and dark-background versions in columns; the dark one is shown on a dark preview.

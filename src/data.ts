@@ -179,33 +179,83 @@ type WithAliases = Airline & { aliases?: readonly { name: string }[] }
 export const aliasNames = (airline: WithAliases): string[] =>
     (airline.aliases ?? []).map((alias) => alias.name)
 
+const regionNames = new Intl.DisplayNames(['en'], { type: 'region' })
+
+// The English name of a country code ("SE" is Sweden), or the code itself
+// for one Intl doesn't know, such as a subdivision like "GB-SCT"
+const countryName = (code: string): string => {
+    try {
+        return regionNames.of(code) ?? code
+    } catch {
+        return code
+    }
+}
+
+// What an airline is listed under when a query names a group of airlines:
+// its country, and the others a joint flag carrier flies for (Denmark for
+// Scandinavian Airlines), its alliance, its business model ("low-cost") and
+// "flag carrier". A country goes by its name only: the code VN is Vietnam
+// Airlines' too.
+const groupNames = (airline: Airline): string[] => [
+    ...[airline.country, ...(airline.flag_carrier_countries ?? [])].map(
+        countryName,
+    ),
+    ...(airline.alliance ? [airline.alliance] : []),
+    ...(airline.business_model ? [airline.business_model] : []),
+    ...(airline.flag_carrier ? ['flag carrier'] : []),
+]
+
+// Shorter queries would list whole countries while a code is being typed
+const MIN_GROUP_QUERY = 3
+
+// Whether a query starts one of the airline's groups, or a word of it
+// ("Korea" for South Korea); "low cost" finds low-cost
+const inGroup = (airline: Airline, q: string): boolean => {
+    const plain = (text: string) => text.replaceAll('-', ' ')
+
+    return (
+        q.length >= MIN_GROUP_QUERY &&
+        groupNames(airline).some((group) =>
+            [1, 2].includes(nameRank(plain(group), plain(q))),
+        )
+    )
+}
+
 // How well an airline matches a query, lower is better, or -1 for no match.
 // An exact IATA or ICAO code wins, then names that start with the query, its
-// own or one of its aliases (SWISS), then a match anywhere in the name, slug
-// or callsign, or the word "cargo" for a cargo airline (FedEx Express), then
-// a former name of a renamed airline (T'way Air for Trinity Airways).
+// own or one of its aliases (SWISS), then any word that does, or the exact
+// code of one of its hubs (HAN) or one it flew under before (DJ for Virgin
+// Australia), then a match anywhere in the name, slug or callsign, or the
+// word "cargo" for a cargo airline (FedEx Express), then a former name or
+// callsign (T'way Air for Trinity Airways), then its country, alliance,
+// business model or "flag carrier".
 const rank = (airline: Airline, q: string): number => {
     const code = q.toUpperCase()
     if (airline.iata === code || airline.icao === code) return 0
+    const former = airline.former ?? []
     const byName = Math.min(
         ...[airline.name, ...aliasNames(airline)]
             .map((name) => nameRank(name, q))
             .filter((r) => r > 0),
     )
+    if (byName <= 2) return byName
+    if (airline.hubs?.includes(code)) return 2
+    if (former.some((item) => item.iata === code || item.icao === code)) {
+        return 2
+    }
     if (byName < Infinity) return byName
     const rest = [airline.slug, airline.callsign?.toLowerCase() ?? '']
     if (rest.some((field) => field.includes(q))) return 3
     if (airline.cargo && 'cargo'.startsWith(q)) return 3
-    const former = (airline.former ?? []).flatMap((item) =>
-        item.name ? [item.name] : [],
-    )
-    if (former.some((old) => old.toLowerCase().includes(q))) return 4
+    const formerNames = former.flatMap((item) => [item.name, item.callsign])
+    if (formerNames.some((old) => old?.toLowerCase().includes(q))) return 4
 
-    return -1
+    return inGroup(airline, q) ? 5 : -1
 }
 
-// Airlines matching a query by name, alias, IATA or ICAO code, slug,
-// callsign, "cargo" or former name,
+// Airlines matching a query by name, alias, IATA or ICAO code, hub, slug,
+// callsign, "cargo", former name or code, country, alliance, business model
+// or "flag carrier",
 // best match first; active airlines come before defunct ones at each rank.
 // An empty query lists every airline in catalog order, defunct ones last.
 export const searchAirlines = (airlines: Airline[], query: string): Airline[] =>
