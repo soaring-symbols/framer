@@ -39,7 +39,7 @@ To try a build instead, run `npm run build`, copy `dev/host.html` into `dist/`, 
 | `npm run build` | Build `dist/`. |
 | `npm run pack` | Build and zip `dist/` into `plugin.zip` for the Framer Marketplace. |
 | `npm run typecheck` | Type-check with TypeScript. |
-| `npm run lint` | ESLint and Prettier. |
+| `npm run lint` | ESLint and oxfmt. |
 | `npm test` | Unit tests for `src/data.ts` and `src/settings.ts` (Node test runner). |
 
 ## Publishing
