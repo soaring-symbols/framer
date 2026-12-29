@@ -18,11 +18,11 @@ A Framer plugin that searches the [Soaring Symbols](https://github.com/soaring-s
 
 ### Where the data comes from
 
-As in the Figma plugin: `main.ts` loads `airlines.json`, `alliances.json` and the SVGs from the published `soaring-symbols` npm package through jsDelivr, pinned to one release line: `https://cdn.jsdelivr.net/npm/soaring-symbols@<DATA_LINE>/dist/…`, with `DATA_LINE` (`"0.<minor>"`) in `src/data.ts`. Every patch release reaches the plugin without an update; a breaking minor release never does until the plugin moves to it. If the list can't be loaded or isn't usable (`isAirlineList`), the plugin falls back to `listAirlines()` from the bundled `soaring-symbols` dependency and says so; `alliances.json` comes from the same release, falling back quietly to `listAlliances()` (`isAllianceList`).
+As in the Figma plugin: `main.ts` loads `airlines.json`, `alliances.json` and the SVGs from the published `soaring-symbols` npm package through jsDelivr, pinned to one release line: `https://cdn.jsdelivr.net/npm/soaring-symbols@<DATA_LINE>/dist/…`, with `DATA_LINE` (`"1.<minor>"`) in `src/data.ts`. Every patch release reaches the plugin without an update; a minor release, which can remove data, or a major one never does until the plugin moves to it. If the list can't be loaded or isn't usable (`isAirlineList`), the plugin falls back to `listAirlines()` from the bundled `soaring-symbols` dependency and says so; `alliances.json` comes from the same release, falling back quietly to `listAlliances()` (`isAllianceList`).
 
 Before loading, it asks jsDelivr which release the line points at (`RESOLVE_URL` on `data.jsdelivr.com`) and loads every file from that exact release (`setDataVersion`), so a browser cache that still holds a line URL never shows an old logo.
 
-When the library releases a new minor line, update the plugin in one change: set `DATA_LINE`, move the `soaring-symbols` dependency to the line (`npm install soaring-symbols@^0.<minor>.0`, plus `bun install`), adapt the code, and submit a new version.
+When the library releases a new line (a minor or major release), update the plugin in one change: set `DATA_LINE`, move the `soaring-symbols` dependency to the line (`npm install soaring-symbols@^<major>.<minor>.0`), adapt the code, and submit a new version.
 
 ## Commands
 
@@ -36,7 +36,7 @@ When the library releases a new minor line, update the plugin in one change: set
 | `npm run format` | oxfmt. |
 | `npm test` | `node --test` on `test/**/*.test.ts` (Node 22.18+). |
 
-Dependencies are tracked in both `package-lock.json` and `bun.lock`; update both together. TypeScript is not listed: npm and bun install it as a peer of `typescript-eslint`, whose range decides the version `tsc` runs.
+Dependencies are tracked in `package-lock.json`; use npm (`bun.lock` is git-ignored). TypeScript is not listed: npm installs it as a peer of `typescript-eslint`, whose range decides the version `tsc` runs.
 
 ## Gotchas
 

@@ -222,3 +222,6 @@ $RECYCLE.BIN/
 plugin.zip
 # Certificates vite-plugin-mkcert may write
 *.pem
+
+# npm is the package manager: package-lock.json is the only lockfile
+bun.lock
